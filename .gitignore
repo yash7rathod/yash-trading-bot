@@ -1,0 +1,41 @@
+# ============================================================
+# Binance Trading Bot — .gitignore
+# ============================================================
+
+# --- SECURITY: Never commit real credentials ---
+.env
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+*.pyc
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+.env/
+
+# --- Logs (runtime generated) ---
+logs/
+*.log
+
+# --- IDE / Editor ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
