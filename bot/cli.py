@@ -211,7 +211,7 @@ def print_order_result(result: dict[str, Any]) -> None:
     print(f"  Avg Price    : {avg_price}")
     print(separator)
     print()
-    print("  ✅  Order placed successfully!")
+    print("  [OK]  Order placed successfully!")
     print()
 
 
@@ -224,7 +224,7 @@ def print_error(message: str) -> None:
     """
     separator = "=" * 60
     print(separator)
-    print("         ❌  ORDER FAILED")
+    print("         [FAILED]  ORDER FAILED")
     print(separator)
     print(f"  Error: {message}")
     print(separator)

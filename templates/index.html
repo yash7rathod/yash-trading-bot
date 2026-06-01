@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yash Trading Bot — Binance Futures Testnet</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#0a0e1a;color:#e2e8f0;min-height:100vh}
+:root{--accent:#f0b90b;--green:#00d4aa;--red:#ff4d6d;--blue:#3b82f6;--card:#111827;--border:#1f2937}
+.navbar{background:#111827;border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;gap:1rem}
+.navbar .logo{font-size:1.4rem;font-weight:700;color:var(--accent)}
+.navbar .logo span{color:#fff}
+.navbar .badge{background:rgba(240,185,11,0.15);color:var(--accent);padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:600}
+.navbar .status{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#94a3b8}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.container{max-width:1200px;margin:0 auto;padding:2rem}
+.grid{display:grid;grid-template-columns:420px 1fr;gap:2rem;align-items:start}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+.card h2{font-size:1rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;margin-bottom:1.5rem}
+.form-group{margin-bottom:1.2rem}
+label{display:block;font-size:0.8rem;font-weight:500;color:#94a3b8;margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em}
+select,input{width:100%;background:#1f2937;border:1px solid #374151;border-radius:10px;padding:.75rem 1rem;color:#e2e8f0;font-size:.95rem;font-family:inherit;outline:none;transition:.2s}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(240,185,11,.1)}
+.order-type-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+.type-btn{background:#1f2937;border:1px solid #374151;border-radius:8px;padding:.6rem;color:#94a3b8;font-size:.85rem;font-weight:500;cursor:pointer;text-align:center;transition:.2s}
+.type-btn.active{background:rgba(240,185,11,.15);border-color:var(--accent);color:var(--accent)}
+.side-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1.2rem}
+.side-btn{padding:.75rem;border-radius:10px;border:1px solid #374151;background:#1f2937;font-size:.95rem;font-weight:600;cursor:pointer;transition:.2s}
+.side-btn.buy{color:var(--green)}
+.side-btn.sell{color:var(--red)}
+.side-btn.buy.active{background:rgba(0,212,170,.15);border-color:var(--green)}
+.side-btn.sell.active{background:rgba(255,77,109,.15);border-color:var(--red)}
+.submit-btn{width:100%;padding:1rem;border-radius:12px;border:none;font-size:1rem;font-weight:700;cursor:pointer;transition:.3s;margin-top:.5rem}
+.submit-btn.buy{background:linear-gradient(135deg,#00d4aa,#00b4d8);color:#0a0e1a}
+.submit-btn.sell{background:linear-gradient(135deg,#ff4d6d,#f72585);color:#fff}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.result-box{border-radius:12px;padding:1rem 1.2rem;margin-top:1rem;display:none}
+.result-box.success{background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3)}
+.result-box.error{background:rgba(255,77,109,.1);border:1px solid rgba(255,77,109,.3)}
+.result-title{font-weight:600;margin-bottom:.5rem}
+.result-box.success .result-title{color:var(--green)}
+.result-box.error .result-title{color:var(--red)}
+.result-detail{font-size:.85rem;color:#94a3b8;line-height:1.6}
+.result-detail strong{color:#e2e8f0}
+.history-table{width:100%;border-collapse:collapse;font-size:.85rem}
+.history-table th{text-align:left;padding:.75rem 1rem;color:#64748b;font-weight:500;border-bottom:1px solid var(--border);text-transform:uppercase;font-size:.75rem;letter-spacing:.05em}
+.history-table td{padding:.75rem 1rem;border-bottom:1px solid rgba(31,41,55,.6)}
+.history-table tr:last-child td{border-bottom:none}
+.badge-status{padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:600}
+.badge-status.filled{background:rgba(0,212,170,.15);color:var(--green)}
+.badge-status.new{background:rgba(59,130,246,.15);color:var(--blue)}
+.badge-status.failed{background:rgba(255,77,109,.15);color:var(--red)}
+.badge-side.buy{color:var(--green);font-weight:600}
+.badge-side.sell{color:var(--red);font-weight:600}
+.empty-history{text-align:center;padding:3rem;color:#4b5563}
+.empty-history svg{margin-bottom:1rem;opacity:.4}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem}
+.stat-label{font-size:.75rem;color:#64748b;text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-size:1.6rem;font-weight:700;margin-top:.3rem}
+.stat-value.accent{color:var(--accent)}
+.stat-value.green{color:var(--green)}
+.stat-value.blue{color:var(--blue)}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(0,0,0,.3);border-top-color:currentColor;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.optional-field{transition:.3s;overflow:hidden}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">⚡ Yash<span>TradingBot</span></div>
+  <span class="badge">TESTNET</span>
+  <div class="status"><div class="dot"></div> Live Dashboard</div>
+</nav>
+
+<div class="container">
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value accent" id="stat-total">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Successful</div>
+      <div class="stat-value green" id="stat-success">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Active Network</div>
+      <div class="stat-value blue" style="font-size:1rem;margin-top:.6rem">Binance Futures Testnet</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- ORDER FORM -->
+    <div class="card">
+      <h2>Place Order</h2>
+
+      <label>Order Type</label>
+      <div class="order-type-btns" style="margin-bottom:1.2rem">
+        <div class="type-btn active" onclick="setType('MARKET',this)">MARKET</div>
+        <div class="type-btn" onclick="setType('LIMIT',this)">LIMIT</div>
+        <div class="type-btn" onclick="setType('STOP_LIMIT',this)">STOP LIMIT</div>
+      </div>
+
+      <label>Side</label>
+      <div class="side-btns">
+        <button class="side-btn buy active" onclick="setSide('BUY',this)">▲ BUY / LONG</button>
+        <button class="side-btn sell" onclick="setSide('SELL',this)">▼ SELL / SHORT</button>
+      </div>
+
+      <div class="form-group">
+        <label>Symbol</label>
+        <select id="symbol">
+          <option value="BTCUSDT">BTCUSDT — Bitcoin</option>
+          <option value="ETHUSDT">ETHUSDT — Ethereum</option>
+          <option value="BNBUSDT">BNBUSDT — BNB</option>
+          <option value="SOLUSDT">SOLUSDT — Solana</option>
+          <option value="XRPUSDT">XRPUSDT — XRP</option>
+          <option value="ADAUSDT">ADAUSDT — Cardano</option>
+          <option value="DOGEUSDT">DOGEUSDT — Dogecoin</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="quantity" placeholder="e.g. 0.01" step="0.001" min="0">
+      </div>
+
+      <div class="optional-field" id="price-field" style="max-height:0;opacity:0">
+        <div class="form-group">
+          <label>Limit Price (USDT)</label>
+          <input type="number" id="price" placeholder="e.g. 68000" step="0.01" min="0">
+        </div>
+      </div>
+
+      <div class="optional-field" id="stop-field" style="max-height:0;opacity:0">
+        <div class="form-group">
+          <label>Stop Trigger Price (USDT)</label>
+          <input type="number" id="stop_price" placeholder="e.g. 67500" step="0.01" min="0">
+        </div>
+      </div>
+
+      <button class="submit-btn buy" id="submit-btn" onclick="placeOrder()">
+        Place BUY Order
+      </button>
+
+      <div class="result-box" id="result-box">
+        <div class="result-title" id="result-title"></div>
+        <div class="result-detail" id="result-detail"></div>
+      </div>
+    </div>
+
+    <!-- ORDER HISTORY -->
+    <div class="card">
+      <h2>Order History</h2>
+      <div id="history-container">
+        <div class="empty-history">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <p>No orders placed yet.<br>Use the form to place your first order.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentSide = 'BUY';
+let currentType = 'MARKET';
+
+function setType(type, el) {
+  currentType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const priceField = document.getElementById('price-field');
+  const stopField = document.getElementById('stop-field');
+  if (type === 'MARKET') {
+    priceField.style.maxHeight = '0'; priceField.style.opacity = '0';
+    stopField.style.maxHeight = '0'; stopField.style.opacity = '0';
+  } else if (type === 'LIMIT') {
+    priceField.style.maxHeight = '120px'; priceField.style.opacity = '1';
+    stopField.style.maxHeight = '0'; stopField.style.opacity = '0';
+  } else {
+    priceField.style.maxHeight = '120px'; priceField.style.opacity = '1';
+    stopField.style.maxHeight = '120px'; stopField.style.opacity = '1';
+  }
+}
+
+function setSide(side, el) {
+  currentSide = side;
+  document.querySelectorAll('.side-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = `Place ${side} Order`;
+  btn.className = `submit-btn ${side.toLowerCase()}`;
+}
+
+async function placeOrder() {
+  const btn = document.getElementById('submit-btn');
+  const resultBox = document.getElementById('result-box');
+  const quantity = document.getElementById('quantity').value;
+  if (!quantity || parseFloat(quantity) <= 0) {
+    showResult(false, 'Invalid Quantity', 'Please enter a valid quantity greater than 0.');
+    return;
+  }
+  const payload = {
+    symbol: document.getElementById('symbol').value,
+    side: currentSide,
+    order_type: currentType,
+    quantity: quantity,
+    price: currentType !== 'MARKET' ? document.getElementById('price').value || null : null,
+    stop_price: currentType === 'STOP_LIMIT' ? document.getElementById('stop_price').value || null : null,
+  };
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Placing Order...`;
+  try {
+    const res = await fetch('/api/place-order', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      const r = data.result;
+      showResult(true, '✅ Order Placed Successfully!',
+        `<strong>Order ID:</strong> ${r.orderId}<br>
+         <strong>Status:</strong> ${r.status}<br>
+         <strong>Symbol:</strong> ${r.symbol}<br>
+         <strong>Side:</strong> ${r.side}<br>
+         <strong>Qty:</strong> ${r.origQty}<br>
+         <strong>Avg Price:</strong> ${r.avgPrice || 'N/A'}`);
+    } else {
+      showResult(false, '❌ Order Failed', data.error || 'Unknown error');
+    }
+    loadHistory();
+  } catch (e) {
+    showResult(false, '❌ Network Error', e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = `Place ${currentSide} Order`;
+    btn.className = `submit-btn ${currentSide.toLowerCase()}`;
+  }
+}
+
+function showResult(success, title, detail) {
+  const box = document.getElementById('result-box');
+  box.className = `result-box ${success ? 'success' : 'error'}`;
+  box.style.display = 'block';
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-detail').innerHTML = detail;
+}
+
+async function loadHistory() {
+  try {
+    const res = await fetch('/api/history');
+    const orders = await res.json();
+    document.getElementById('stat-total').textContent = orders.length;
+    document.getElementById('stat-success').textContent = orders.filter(o => o.success).length;
+    const container = document.getElementById('history-container');
+    if (orders.length === 0) {
+      container.innerHTML = `<div class="empty-history"><p>No orders yet.</p></div>`;
+      return;
+    }
+    container.innerHTML = `
+      <div style="overflow-x:auto">
+      <table class="history-table">
+        <thead><tr>
+          <th>Time</th><th>Symbol</th><th>Side</th><th>Type</th>
+          <th>Qty</th><th>Price</th><th>Status</th><th>Order ID</th>
+        </tr></thead>
+        <tbody>
+          ${orders.map(o => `
+            <tr>
+              <td style="color:#64748b;white-space:nowrap">${o.timestamp}</td>
+              <td style="font-weight:600">${o.symbol}</td>
+              <td><span class="badge-side ${o.side.toLowerCase()}">${o.side}</span></td>
+              <td>${o.order_type}</td>
+              <td>${o.quantity}</td>
+              <td>${o.price}</td>
+              <td><span class="badge-status ${o.status.toLowerCase()}">${o.status}</span></td>
+              <td style="color:#64748b;font-size:.8rem">${o.order_id}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table></div>`;
+  } catch(e) {}
+}
+
+loadHistory();
+setInterval(loadHistory, 10000);
+</script>
+</body>
+</html>

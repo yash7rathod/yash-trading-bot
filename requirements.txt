@@ -1,9 +1,6 @@
 # ============================================================
 # Binance Futures Trading Bot — Python Dependencies
 # ============================================================
-# Install with:
-#   pip install -r requirements.txt
-# ============================================================
 
 # Binance API client
 python-binance==1.0.19
@@ -11,7 +8,11 @@ python-binance==1.0.19
 # Environment variable management
 python-dotenv==1.0.1
 
-# Standard library back-ports / extras (pulled transitively, pinned for reproducibility)
+# Web dashboard
+flask==3.0.3
+gunicorn==22.0.0
+
+# Standard library / extras
 requests==2.31.0
 urllib3==2.2.1
 cryptography==42.0.5
